@@ -1,0 +1,13 @@
+{
+    "configurations": [
+        {
+            "address": "localhost",
+            "name": "Attach to running Lens (Lens Studio)",
+            "port": 9340,
+            "request": "attach",
+            "targetSelection": "pick",
+            "type": "chrome"
+        }
+    ],
+    "version": "0.2.0"
+}

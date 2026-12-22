@@ -1,0 +1,18 @@
+CollapsedEntities:
+  type: stringset
+  value:
+    size: 12
+    values:
+      - ""
+      - Icons.lspkg/package.native
+      - InteractionKit.lspkg/package.native
+      - Materials
+      - Materials/Base.png
+      - Materials/RangoliUnlit.mat
+      - Materials/uber_unlit.graphShader
+      - Motion.lspkg/package.native
+      - Render
+      - Scripts
+      - Scripts/RangoliGuide.ts
+      - UIKit.lspkg/package.native
+  options: 4
