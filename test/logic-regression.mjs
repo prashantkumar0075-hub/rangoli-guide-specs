@@ -27,4 +27,9 @@ g.next();verify(5,/Centre lotus/,6,false,'Next',[.2,.85,1,1]);
 g.next();verify(6,/Shubh Deepavali/,6,true,'Start again',[1,.92,.2,1]);
 g.back();verify(5,/Centre lotus/,6,false,'Next',[.2,.85,1,1]);
 g.next();g.next();verify(0,/Place the dots/,1,false,'Next',[1,1,1,1]);
+// Verify actual SDK live ElementContent label, independently of the label spy.
+const ui=new RangoliGuide();ui.nextContent={text:''};
+ui.setButtonLabel('Next');assert.equal(ui.nextContent.text,'Next');
+ui.setButtonLabel('Start again');assert.equal(ui.nextContent.text,'Restart');
+ui.setButtonLabel('Next');assert.equal(ui.nextContent.text,'Next');checks+=3;
 console.log('PASS',checks,'assertions on actual source state machine with mock Lens objects; no rendering/hardware claimed');
