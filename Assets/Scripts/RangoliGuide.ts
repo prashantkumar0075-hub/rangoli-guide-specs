@@ -1,5 +1,6 @@
 ﻿import {Button} from "UIKit.lspkg/Scripts/Components/Button/Button"
 import {addContentToElement} from "UIKit.lspkg/Scripts/Components/Content/ElementContentFactory"
+import {ElementContent} from "UIKit.lspkg/Scripts/Components/Content/ElementContent"
 import {createChildSceneObjectWithParentLayer} from "UIKit.lspkg/Scripts/Utility/SceneUtilities"
 
 type RGBA = [number, number, number, number]
@@ -34,6 +35,7 @@ export class RangoliGuide extends BaseScriptComponent {
   private swatch: RenderMeshVisual
   private cardText: Text
   private nextButton: Button
+  private nextContent: ElementContent
   private step = 0
   private t = 0
   private shimmer = 0
@@ -67,7 +69,7 @@ export class RangoliGuide extends BaseScriptComponent {
     const root = this.sceneObject
     // Floor pattern: 80 cm across, flat on the floor, in front of the user.
     this.pattern = createChildSceneObjectWithParentLayer("RangoliPattern", root)
-    this.pattern.getTransform().setLocalPosition(new vec3(0, -40, -115))
+    this.pattern.getTransform().setLocalPosition(new vec3(0, -40, -165))
     this.pattern.getTransform().setLocalRotation(quat.fromEulerAngles(-Math.PI / 2, 0, 0))
 
     const layerMeshes: ((b: MeshBuilder) => void)[] = [
@@ -109,13 +111,13 @@ export class RangoliGuide extends BaseScriptComponent {
 
     // Step card at the near edge of the pattern, tilted up toward the user.
     const card = createChildSceneObjectWithParentLayer("StepCard", root)
-    card.getTransform().setLocalPosition(new vec3(0, -18, -68))
+    card.getTransform().setLocalPosition(new vec3(0, -6, -95))
     card.getTransform().setLocalRotation(quat.fromEulerAngles(-0.35, 0, 0))
 
     const textObj = createChildSceneObjectWithParentLayer("CardText", card)
     textObj.getTransform().setLocalPosition(new vec3(0, 3, 0))
     this.cardText = textObj.createComponent("Component.Text") as Text
-    this.cardText.size = 52
+    this.cardText.size = 64
     this.cardText.horizontalAlignment = HorizontalAlignment.Center
     this.cardText.textFill.color = new vec4(1, 1, 1, 1)
 
@@ -124,8 +126,8 @@ export class RangoliGuide extends BaseScriptComponent {
     this.swatch = swatchObj.createComponent("Component.RenderMeshVisual") as RenderMeshVisual
     this.swatch.addMaterial(this.material)
 
-    this.makeButton(card, "BackButton", "Back", new vec3(-17, -2, 0), () => this.back())
-    this.nextButton = this.makeButton(card, "NextButton", "Next", new vec3(17, -2, 0), () => this.next())
+    this.makeButton(card, "BackButton", "Back", new vec3(-10, -2, 0), () => this.back())
+    this.nextButton = this.makeButton(card, "NextButton", "Next", new vec3(10, -2, 0), () => this.next())
 
     this.setStep(0)
     print("RangoliGuide ready")
@@ -138,8 +140,10 @@ export class RangoliGuide extends BaseScriptComponent {
     b.setVariant({theme: "System3", shape: "Rectangle", style: "Primary"})
     b.size = new vec3(12, 6, 1)
     b.initialize()
-    addContentToElement(o, {text: label})
-    b.onTriggerUp.add(fn)
+    const content = addContentToElement(o, {text: label})
+    if (name === "NextButton") this.nextContent = content
+    // Act once at pinch start; rapid preview releases can be missed.
+    b.onTriggerDown.add(fn)
     return b
   }
 
@@ -166,13 +170,8 @@ export class RangoliGuide extends BaseScriptComponent {
   }
 
   private setButtonLabel(label: string) {
-    const o = this.nextButton.getSceneObject()
-    for (let i = 0; i < o.getChildrenCount(); i++) {
-      const texts = o.getChild(i).getComponents("Component.Text") as Text[]
-      texts.forEach((t) => (t.text = label))
-    }
-    const own = o.getComponents("Component.Text") as Text[]
-    own.forEach((t) => (t.text = label))
+    // ElementContent owns its managed label; use the supported live property.
+    this.nextContent.text = label === "Start again" ? "Restart" : label
   }
 
   private setSwatch(c: RGBA) {
